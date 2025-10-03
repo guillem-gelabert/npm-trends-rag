@@ -2,8 +2,3 @@ npm-trends.local {
     reverse_proxy web:3001
     tls internal
 }
-
-pgadmin.npm-trends.local {
-    reverse_proxy pgadmin:80
-    tls internal
-}

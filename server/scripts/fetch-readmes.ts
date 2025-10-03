@@ -47,7 +47,7 @@ async function fetchReadmes(...packageNames: string[]) {
 
       const content = results.data.content;
 
-      if (!content) return "";
+      if (!content) throw new Error("No Readme Found for " + url);
       return Buffer.from(content, "base64").toString();
     })
   );

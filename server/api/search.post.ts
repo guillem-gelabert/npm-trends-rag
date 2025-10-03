@@ -1,34 +1,29 @@
-import { readFileSync } from "fs";
-import prisma, { type PackageData } from "../../lib/prisma";
 import generateEmbeddings from "../scripts/generate-embeddings";
 import fetchReadmes from "../scripts/fetch-readmes";
 import cleanReadmes from "../scripts/clean-markdown";
+import { useDatabase } from "../database/database";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const packageName = await body.packageName;
 
-  await prisma.$connect();
-  const results = await prisma.package.getByPackageName(packageName);
+  const db = useDatabase();
+  const results = await db.findByPackageName(packageName);
 
-  return results;
+  let embedding: number[] | undefined = results[0]?.embedding ?? undefined;
+  let neighbors: { name: string; similarity: number }[] = [];
 
-  let embeddings;
-  if (!results) {
+  if (!results.length) {
     const readmes = await fetchReadmes(packageName);
     const cleanedReadmes = cleanReadmes(...readmes);
-    embeddings = await generateEmbeddings(...cleanedReadmes);
+    const embeddingsResponse = await generateEmbeddings(...cleanedReadmes);
+    embedding = embeddingsResponse.data[0].embedding;
     if (readmes.length) {
-      prisma.package.create({
-        packageName,
-        packageDescription: cleanedReadmes[0],
-        embedding: embeddings.data[0].embedding,
-      });
+      await db.insertPackage(packageName, cleanedReadmes[0], embedding);
     }
   }
 
-  const neighbors = await prisma.package.getNearestNeighbors(
-    results.embeddings
-  );
-  return neighbors.map((n) => n.packageName);
+  neighbors = await db.findClosestNeighbors(embedding, 5);
+
+  return neighbors;
 });

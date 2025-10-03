@@ -6,6 +6,7 @@ services:
       - "5561:5561"
     environment:
       - DATABASE_URL=postgresql://postgres:password@db:5432/npm_trends
+      - DB_NAME=npm_trends
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
     depends_on:
@@ -25,20 +26,6 @@ services:
       - "5432:5432"
     volumes:
       - db:/var/lib/postgresql/data
-
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    ports:
-      - "5050:80"
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
-      - PGADMIN_DEFAULT_PASSWORD=admin
-      - PGADMIN_CONFIG_SERVER_MODE=False
-      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
-    volumes:
-      - ./pgadmin-servers.json:/pgadmin4/servers.json
-    depends_on:
-      - db
 
   caddy:
     image: caddy:2-alpine

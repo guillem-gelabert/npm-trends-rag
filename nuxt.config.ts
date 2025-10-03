@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss", "@prisma/nuxt"],
+  modules: ["@nuxt/eslint", "@nuxtjs/tailwindcss"],
   runtimeConfig: {
     public: {
       appVersion: "1.0.0",
